@@ -4,12 +4,14 @@ const eventSchema = new Schema(
   {
     title: {
       type: String,
+      required: true,
       unique: true,
       minlength: 3,
       maxlength: 150,
     },
     description: {
       type: String,
+      required: true,
       minlength: 20,
     },
 
@@ -27,6 +29,10 @@ const eventSchema = new Schema(
       type: Number,
       required: true,
       min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "La capacidad debe ser un entero",
+      },
       },
 
     price: {
@@ -44,17 +50,20 @@ const eventSchema = new Schema(
     location: {
       venue: {
         type: String,
+        required: true,
         minlength: 3,
         maxlength: 100,
       },
 
       address: {
         type: String,
+        required: true,
         minlength: 5,
         maxlength: 150,
       },
       city: {
         type: String,
+        required: true,
         minlength: 2,
         maxlength: 50,
       },
@@ -78,5 +87,14 @@ const eventSchema = new Schema(
     versionKey: false,
   },
 );
+
+eventSchema.pre("validate", function () {
+  if (this.startDate && this.endDate && this.endDate <= this.startDate) {
+    this.invalidate(
+      "endDate",
+      "La fecha de fin debe ser posterior a la de inicio",
+    );
+  }
+});
 
 export const EventModel = model("Event", eventSchema);

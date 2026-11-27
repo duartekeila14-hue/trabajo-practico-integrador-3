@@ -131,6 +131,12 @@ export const updateEvent = async (req, res) => {
       if (location.city) event.location.city = location.city;
     }
 
+    if (event.endDate <= event.startDate) {
+      return res.status(400).json({
+        message: "La fecha de fin debe ser posterior a la de inicio",
+      });
+    }
+
     await event.save();
 
     return res.status(200).json({

@@ -54,7 +54,11 @@ export const login = async (req, res) => {
     const token = generateToken({ id: user._id, role: user.role });
 
     // El token se envía en una cookie httpOnly
-    res.cookie("token", token, { httpOnly: true });
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    });
 
     return res.status(200).json({
       message: "Login exitoso",

@@ -7,7 +7,7 @@ const categorySchema = new Schema(
       required: true,
       unique: true,
       minlength: 2,
-      maxlength: 50,
+      maxlength: 30,
     },
     description: {
       type: String,

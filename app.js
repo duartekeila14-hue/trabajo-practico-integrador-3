@@ -10,11 +10,14 @@ import { categoryRouter } from "./src/routes/category.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3003;
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim())
+  : true;
 
 //middlewares
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors());
+app.use(cors({ credentials: true, origin: corsOrigins }));
 
 //rutas
 app.use("/api/auth", authRouter);
@@ -22,7 +25,16 @@ app.use("/api/users", userRouter);
 app.use("/api/events", eventRouter);
 app.use("/api/categories", categoryRouter);
 
-app.listen(PORT, async () => {
-  await startDB();
-  console.log(`Servidor listo en el puerto ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await startDB();
+    app.listen(PORT, () => {
+      console.log(`Servidor listo en el puerto ${PORT}`);
+    });
+  } catch (error) {
+    console.error("El servidor no pudo iniciarse");
+    process.exitCode = 1;
+  }
+};
+
+startServer();

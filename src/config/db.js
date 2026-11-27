@@ -6,5 +6,6 @@ export const startDB = async () => {
        console.log("Conexión a la base de datos establecida")
     } catch (error) {
         console.error("No se ha podido conectar a la base de datos", error)
+        throw error
     }
 }
